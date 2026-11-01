@@ -135,6 +135,10 @@ def format_freshness_report(data_summary):
     )
     return report
 
+def save_freshness_report(report, filename):
+    with open(filename, "w") as file:
+        file.write(report)
+
 if __name__ == "__main__":            
     sensor_readings = fetch_sensor_data(json_file_loc)
 
@@ -143,6 +147,7 @@ if __name__ == "__main__":
         read_sensor_data(check_results)
         results_summary = summarize_freshness(check_results)
         freshness_report = format_freshness_report(results_summary)
+        save_freshness_report(freshness_report, "seedwatch_report.txt")
         print(freshness_report)
     else:
         print("Oh dear. This isn't a nicely formatted freshness report at all. Tsk, tsk, tsk. Quite disappointing.")

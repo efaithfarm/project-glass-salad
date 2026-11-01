@@ -17,3 +17,7 @@ __pycache__/
 
 # Test/cache output
 .pytest_cache/
+
+# Generated report file
+seedwatch_report.txt
+test_report.txt

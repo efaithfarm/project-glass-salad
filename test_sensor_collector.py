@@ -1,6 +1,8 @@
 import unittest
 import datetime as dt
-from sensor_output_collector import check_data_freshness, summarize_freshness, format_freshness_report
+import tempfile
+from pathlib import Path
+from sensor_output_collector import check_data_freshness, summarize_freshness, format_freshness_report, save_freshness_report
 
 class TestSensorCollector(unittest.TestCase):
     def test_newest_reading_wins(self):
@@ -236,3 +238,11 @@ class TestSensorCollector(unittest.TestCase):
         )
         result = format_freshness_report(readings)
         self.assertEqual(result, expected_result)
+        
+    def test_save_freshness_report(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            report_path = Path(temp_dir) / "test_report.txt"
+            saved_report = save_freshness_report("Hello, Sweetie.", report_path)
+            with open(report_path, "r") as file:
+                saved_report = file.read()
+            self.assertEqual(saved_report, "Hello, Sweetie.")
