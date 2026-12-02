@@ -246,3 +246,17 @@ class TestSensorCollector(unittest.TestCase):
             with open(report_path, "r") as file:
                 saved_report = file.read()
             self.assertEqual(saved_report, "Hello, Sweetie.")
+            
+    def test_custom_freshness_threshold(self):
+        reference_time = dt.datetime(2026,10,21,12,0,0)
+        reading_time = reference_time - dt.timedelta(minutes=75)
+        reading_time = reading_time.strftime('%Y-%m-%d %H:%M:%S')
+        readings = [
+            {
+                "SensorName":"G_A_sensor_A-3-1",
+                "Timestamp":reading_time
+            }
+        ]
+        result = check_data_freshness(readings, reference_time=reference_time, threshold_minutes=90)
+        self.assertEqual(result[0]["freshness_status"], "fresh")
+        

@@ -9,8 +9,7 @@ import json
 from pathlib import Path
 import requests
 from pprint import pprint
-
-freshness_threshold = dt.timedelta(hours=1)
+import argparse
 
 json_file_loc = "http://localhost:8080/sample_sensor_data.json"
 
@@ -44,9 +43,10 @@ def fetch_sensor_data(location):
         print(bad_response)
         return bad_response
 
-def check_data_freshness(sensor_output, reference_time=None):
+def check_data_freshness(sensor_output, reference_time=None, threshold_minutes=60):
     if reference_time is None:
         reference_time = dt.datetime.now()
+    freshness_threshold = dt.timedelta(minutes=threshold_minutes)
     freshness_data = []
     latest_readings = {}
     if not sensor_output:
@@ -139,11 +139,22 @@ def save_freshness_report(report, filename):
     with open(filename, "w") as file:
         file.write(report)
 
-if __name__ == "__main__":            
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--threshold",
+        type=int,
+        default=60,
+        help="Minutes allowed before a reading is declared stale"
+    )
+    args = parser.parse_args()
+    if args.threshold < 0:
+        parser.error("And the LORD saith unto Moses and Joshua, 'Bring not thine negative thresholds, lest ye be made to suffer the wrath of the LORD.'")
+
     sensor_readings = fetch_sensor_data(json_file_loc)
 
     if isinstance(sensor_readings,list):
-        check_results = check_data_freshness(sensor_readings)
+        check_results = check_data_freshness(sensor_readings,threshold_minutes=args.threshold)
         read_sensor_data(check_results)
         results_summary = summarize_freshness(check_results)
         freshness_report = format_freshness_report(results_summary)
